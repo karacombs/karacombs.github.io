@@ -10,12 +10,16 @@ Below is an overview of my educational background, experience, and professional 
 - M.S. Industrial and Human Factors Engineering, *Wright State University*, 2021
 - B.S. Industrial and Systems Engineering, *Wright State University*, 2021
 
-## Experience
+## Industry Experience
 - Computer Engineer, *Air Force Research Laboratory*, Jan. 2025 - present
 - Associate Computer Engineer, *Air Force Research Laboratory*, Feb. 2023 - Jan. 2025
 - Research Engineer, *Applied Research Solutions*, Apr. 2022 - Feb. 2023
 - Graduate Research Assistant, *Wright State University*, May 2021 - Dec. 2021
 - Research Engineer Intern, *Applied Research Solutions*, May 2020 - Mar. 2022
+
+## Academic Experience
+- Adjunct Professor, *Wright State Univeristy*, Starting Jan. 2027
+    - ISE3450: Applied Machine Learning (Spring 2027)
 
 ## Professional Service & Membership
 
