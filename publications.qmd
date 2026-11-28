@@ -134,6 +134,13 @@ Non-Link: <span class="badge bg-primary">TEXT</span>
 ^\*^Student Author; ^‡^Invited Talk
 :::
 
+## 2027
+::: {.2027}
+1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> **Combs, K.** Evaluation of automated LLM report extraction for the Multi-Domain Analytics Development - Evolution (MAD-E) program. *2027 National Fire Control Symposium, Lake Buena Vista, FL, accepted.*
+
+^\*^Student Author; ^‡^Invited Talk
+:::
+
 ## 2026
 ::: {.2026}
 1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #7A64B0ff; color:#7A64B0ff;"> Patent </span> Bihl, T. & **Combs, K.** Method and system for the input recognition through analogical reasoning algorithm (IRTARA). U.S. Patent 12,762,437, filed December 13, 2022, and issued October 13, 2026. [[PDF](files/US-12762437-B1.pdf)]
@@ -150,7 +157,6 @@ Non-Link: <span class="badge bg-primary">TEXT</span>
 1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Champagne, L., Lemming, G., & Bihl, T.J. (2026). Evaluation of information extraction algorithms for preserving analogical semantics within knowledge graphs. *59th Hawaii International Conference on System Sciences,* Maui, USA, 1814-1823. [[PDF](https://hdl.handle.net/10125/111611)]. 
 1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Perry, R., Di Caterina, G., Bihl, T., & **Combs, K.** (2026). Addressing the lack of neuromorphic data in low SNR scenarios. *59th Hawaii International Conference on System Sciences,* Maui, USA,7297-7306. [[PDF](https://hdl.handle.net/10125/112272)].
 1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> Lemming, G., **Combs, K.**, Howlett, S., & Bihl, T.J. (2026). Human-in-the-loop hybrid and automated pre-processing for zero-shot aerial part-matching via analogical reasoning. *59th Hawaii International Conference on System Sciences,* Maui, USA, 6074-6083. Retrieved from [https://hdl.handle.net/10125/112122](https://hdl.handle.net/10125/112122) 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.** (2026). AutoDRAMA: A graph-based approach to relational similarity and analogical mapping. *10th Annual AFRL AI/ML Technical Exchange Meeting, Virtual*.
 1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.,** Champagne, L., Cox, B., Schubert Kabban, C., & Bihl, T. (2026). AutoDRAMA: A graph-based approach to relational similarity and analogical mapping. *94th Military Operations Research Society (MORS) Symposium,* Colorado Springs, CO.
 1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Goble, I. & **Combs, K.** (2026). Evaluating and validating auto-generated knowledge graph accuracy. *Dayton-Cincinnati Aerospace Sciences Symposium*, Dayton, OH. 
 1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> Turner, D., Sarkisian, C., & **Combs, K.** SAMPLE-R (SAMPLE (Synthetic and Measured Paired Labeled Experiment) by RAPTOR (Rapid Target Predictor)) Dataset: Rapid Synthetic SAR Chip Generation. *89th Automated Target Recognition Working Group (ATRWG) Meeting, Boston, MA.*
