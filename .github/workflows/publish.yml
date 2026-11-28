@@ -40,6 +40,9 @@ jobs:
         with:
           path: _site
 
+      - name: Wait for Pages artifact availability
+        run: sleep 5
+
       # Deploy to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
