@@ -99,7 +99,7 @@ I am a computer engineer at the Air Force Research Laboratory. I hold a Ph.D. in
 
   <div class="mySlides fade">
     <img src="assets/slideshow/STEMtoSky2026.jpeg" style="width:100%; height:300px; object-fit:cover; background:#fff;">
-    <div class="caption">STEMtoSky 2026 Even at Madison Park Elementary (Trotwood, OH)</div>
+    <div class="caption">STEMtoSky 2026 Event at Madison Park Elementary (Trotwood, OH)</div>
   </div>
 
   <!-- Next/prev buttons -->
