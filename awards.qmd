@@ -49,6 +49,12 @@ Below is a collection of awards and honors recieved in recognition of contributi
 
 ## 2026
 <details>
+  <summary><strong>Divison Nominee for the Scientifi/Technical Individual Achievement Award</strong>, <em>AFRL Information and Spectrum Warfare Directorate</em></summary>
+  <p>
+  Award recognizes the most significant scientific or technical accomplishment of the year; Nominated by second-level supervisor (Division Chief)
+  </p>
+</details>
+<details>
   <summary><strong>2026 Rising Technical Contributor Award</strong>, <em>Society of Women Engineers</em></summary>
   <p>
   Awarded for outstanding technical performance and/or leadership in a technical field, professional organizations, and the community who have five or less years of experience in engineering and related disciplines
