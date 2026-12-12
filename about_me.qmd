@@ -20,6 +20,7 @@ Below is an overview of my educational background, experience, and professional 
 ## Academic Experience
 - Adjunct Professor, *Wright State Univeristy*, Starting Jan. 2027
     - ISE3450: Applied Machine Learning (Spring 2027)
+- Associate Graduate Faculty Member, *Wright State University*, 2026 - present
 
 ## Professional Service & Membership
 
@@ -48,3 +49,4 @@ Below is an overview of my educational background, experience, and professional 
 ### Conferences
 - Hawaii International Conference on System Sciences (HICSS), *ad hoc*
 - IEEE National Aerospace and Electronics Conference (NAECON), *ad hoc*
+- Neuro-Inspired Computational Elements (NICE) Conference, *ad hoc*
