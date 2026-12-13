@@ -25,9 +25,9 @@ I am a computer engineer at the Air Force Research Laboratory. I hold a Ph.D. in
   <a href="https://www.webofscience.com/wos/author/record/AED-9815-2022" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
     Web of Science
   </a>
-  <!-- <a href="https://ieeexplore.ieee.org/author/959146478792938" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
+  <a href="https://ieeexplore.ieee.org/author/959146478792938" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
     IEEE Explore
-  </a> -->
+  </a>
   <a href="https://dblp.org/pid/319/9191.html" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
     DBLP
   </a>
