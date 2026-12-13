@@ -1,6 +1,13 @@
 ---
 title: "Publications"
 page-layout: article
+format:
+  html:
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    toc-title: "On this page"
+    toc-expand: true
 jupyter: python3
 execute:
   echo: false
@@ -361,4 +368,43 @@ for year in years:
     sections.extend(["", "^\\*^Student Author; ^I^Invited Talk", ":::"])
 
 display(Markdown("\n".join(sections)))
+```
+
+```{=html}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const headings = document.querySelectorAll("#quarto-document-content section.level2 > h2");
+  if (!sidebar || headings.length === 0) return;
+  sidebar.classList.remove("zindex-bottom");
+
+  const toc = document.createElement("nav");
+  toc.id = "TOC";
+  toc.setAttribute("role", "doc-toc");
+  toc.className = "toc-active";
+
+  const title = document.createElement("h2");
+  title.id = "toc-title";
+  title.textContent = "Contents";
+  toc.appendChild(title);
+
+  const list = document.createElement("ul");
+  list.className = "collapse";
+  headings.forEach(function (heading) {
+    const sectionId = heading.parentElement.id;
+    if (!sectionId) return;
+
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + sectionId;
+    link.className = "nav-link";
+    link.setAttribute("data-scroll-target", "#" + sectionId);
+    link.textContent = heading.textContent;
+    item.appendChild(link);
+    list.appendChild(item);
+  });
+  toc.appendChild(list);
+  sidebar.replaceChildren(toc);
+});
+</script>
 ```
