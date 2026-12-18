@@ -62,7 +62,7 @@ I enjoy working with students of all ages and make an effort to mentor the next 
       <div class="slide-text" style="flex: 1; padding-left: 20px; display: flex; flex-direction: column; justify-content: center;">
         <h4 style="color: #553590; margin-bottom: 15px;">Isaiah Christopherson</h4>
         <h6 margin-bottom: 15px;"><em>Wright Scholar Research Assistant 2023 & 2024</em></h6>
-        <p>Projects incorporated into an AIAA DCASS presentation, a 2024 ACM SIGMIS CPR paper, and a 2025 IEEE NAECON paper</p>
+        <p>Projects incorporated into an AIAA DCASS presentation, a <a href="https://doi.org/10.1145/3632634.3655849">2024 ACM SIGMIS CPR paper</a>, and a <a href="https://doi.org/10.1109/NAECON65708.2025.11235477">2025 IEEE NAECON paper</a></p>
       </div>
     </div>
   </div>
@@ -75,7 +75,7 @@ I enjoy working with students of all ages and make an effort to mentor the next 
       <div class="slide-text" style="flex: 1; padding-left: 20px; display: flex; flex-direction: column; justify-content: center;">
         <h4 style="color: #553590; margin-bottom: 15px;">Jacqueline Liu</h4>
         <h6 margin-bottom: 15px;"><em>SMART Scholar 2025</em></h6>
-        <p>Projects incorporated into [IEEE JSTARS](https://doi.org/10.1109/JSTARS.2026.3721721) and [2026 DroneSys Workshop (co-located with ACM/IEEE SEC)](https://www.researchgate.net/publication/413748660_RT-RX_An_Edge_Computing_Pipeline_for_Real-Time_UAV_Hyperspectral_Anomaly_Detection) papers</p>
+        <p>Projects incorporated into <a href="https://doi.org/10.1109/JSTARS.2026.3721721">IEEE JSTARS</a> and <a href="https://www.researchgate.net/publication/413748660_RT-RX_An_Edge_Computing_Pipeline_for_Real-Time_UAV_Hyperspectral_Anomaly_Detection">2026 DroneSys Workshop (co-located with ACM/IEEE SEC)</a> papers</p>
       </div>
     </div>
   </div>
@@ -88,7 +88,7 @@ I enjoy working with students of all ages and make an effort to mentor the next 
       <div class="slide-text" style="flex: 1; padding-left: 20px; display: flex; flex-direction: column; justify-content: center;">
         <h4 style="color: #553590; margin-bottom: 15px;">Isaiah Goble</h4>
         <h6 margin-bottom: 15px;"><em>LEGACY Jr. Apprentice 2024 & 2025</em></h6>
-        <p>Projects incorporated into two AIAA DCASS presentations, an [ISER paper](https://westpointpressjournals.westpoint.edu/index.php/iser/article/view/265), and an [IEEE TCDS paper](https://doi.org/10.1109/TCDS.2025.3559771)</p>
+        <p>Projects incorporated into two AIAA DCASS presentations, an <a href="https://westpointpressjournals.westpoint.edu/index.php/iser/article/view/265">ISER paper</a>, and an <a href="https://doi.org/10.1109/TCDS.2025.3559771">IEEE TCDS paper</a></p>
       </div>
     </div>
   </div>
