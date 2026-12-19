@@ -41,24 +41,61 @@ I am a computer engineer at the Air Force Research Laboratory. I hold a Ph.D. in
 ## Recent News
 
 ::: {.timeline}
-
-**December 2026**
-
-- Selected by second-level supervisor (Division chief) as the divison nominee for the Scientific/Technical Individual Achievement Award for the 2026 Information and Spectrum Warfare (RF) Annual Awards
-
-- Appointed as an Associate Graduate Faculty Member in the Department of Electrical Engineering at Wright State University (Dayton, OH)
-
-**November 2026**
-
-- Derrick Cox, DAGSI Fellow, had a paper, Discourse-derived moral foundations profiling of politically distinct online communities via conversation flow-based learning accepted to the 12th Special Session on Intelligent Data Mining (co-located with 2026 IEEE BigData) and successfully defended his Ph.D dissertation at Wright State University (Dayton, OH)
-
-**October 2026**
-
-- Awarded U.S. Patent 12,762,437 for the invention of a "Method and system for the input recognition through analogical reasoning algorithm (IRTARA)" (issued October 13, 2026) [[PDF](files/US-12762437-B1.pdf)]
-
-- Isaiah Goble, DAF LEGACY Scholar, had his 2025 summer project, "A comparison of machine-generated narrative knowledge graphs against human interpretation" published in [*Industrial & Systems Engineering Review*](https://westpointpressjournals.westpoint.edu/index.php/iser/article/view/265)
-
+<p role="status">Loading recent news...</p>
 :::
+
+```{=html}
+<script>
+const recentNewsTimeline = document.querySelector(".timeline");
+const monthHeadingPattern = /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
+
+fetch("news.html")
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`News page request failed: ${response.status}`);
+    }
+    return response.text();
+  })
+  .then(html => {
+    const newsDocument = new DOMParser().parseFromString(html, "text/html");
+    const monthEntries = [];
+
+    for (const section of newsDocument.querySelectorAll("#newsAccordion .accordion-body")) {
+      const children = Array.from(section.children);
+      for (let i = 0; i < children.length; i++) {
+        const heading = children[i];
+        if (!heading.matches("p") || !monthHeadingPattern.test(heading.textContent.trim())) {
+          continue;
+        }
+
+        const entry = [heading];
+        for (let j = i + 1; j < children.length; j++) {
+          const next = children[j];
+          if (next.matches("p") && monthHeadingPattern.test(next.textContent.trim())) {
+            break;
+          }
+          entry.push(next);
+        }
+        monthEntries.push(entry);
+      }
+    }
+
+    if (monthEntries.length === 0) {
+      throw new Error("No monthly news entries were found.");
+    }
+
+    const recentEntries = monthEntries
+      .slice(0, 3)
+      .flat()
+      .map(node => document.importNode(node, true));
+    recentNewsTimeline.replaceChildren(...recentEntries);
+  })
+  .catch(error => {
+    console.error("Could not load recent news from news.html.", error);
+    recentNewsTimeline.textContent = "Recent news could not be loaded. Please see the full news page below.";
+  });
+</script>
+```
 
 <div style="text-align: center; margin: 20px 0;">
   <a href="news.qmd" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
