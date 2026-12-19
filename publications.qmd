@@ -322,9 +322,9 @@ def format_citation(publication):
         citation += venue
         if suffix:
             citation += ", " + ", ".join(suffix)
-        citation += ". "
+        citation += ", "
         if not publication.get("year"):
-            citation += "*In review.* "
+            citation += "*, in review.* "
     elif publication.get("howpublished"):
         citation += f"*{publication['howpublished']}*. "
     elif publication.get("type") and publication.get("number"):
@@ -385,7 +385,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const title = document.createElement("h2");
   title.id = "toc-title";
-  title.textContent = "Contents";
+  title.textContent = "On this page";
   toc.appendChild(title);
 
   const list = document.createElement("ul");

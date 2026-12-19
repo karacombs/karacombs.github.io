@@ -64,6 +64,26 @@ page-layout: full
 ::: {.accordion #newsAccordion}
 
 <!-- ::: {.accordion-item}
+::: {.accordion-header #heading2028}
+```{=html}
+<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2028" aria-expanded="true" aria-controls="collapse2028">
+  <strong>2028</strong>
+</button>
+```
+:::
+::: {.accordion-collapse .collapse .show #collapse2028 data-bs-parent="#newsAccordion"}
+::: {.accordion-body}
+
+**Coming soon**
+
+- News will be posted here when available
+
+:::
+:::
+::: -->
+
+
+::: {.accordion-item}
 ::: {.accordion-header #heading2027}
 ```{=html}
 <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2027" aria-expanded="true" aria-controls="collapse2027">
@@ -80,7 +100,7 @@ page-layout: full
 
 :::
 :::
-::: -->
+:::
 
 ::: {.accordion-item}
 ::: {.accordion-header #heading2026}
