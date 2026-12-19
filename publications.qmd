@@ -1,6 +1,13 @@
 ---
 title: "Publications"
 page-layout: article
+format:
+  html:
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    toc-title: "On this page"
+    toc-expand: true
 jupyter: python3
 execute:
   echo: false
@@ -28,17 +35,104 @@ Check out my publications and profiles below! The majority of my research concer
 ```{python echo=false}
 import pandas as pd
 import plotly.express as px
+from pathlib import Path
+import re
+from datetime import datetime
 
-# Load CSV
-df = pd.read_csv("assets/publications.csv", skipinitialspace=True)
+def parse_bibliography(path):
+    text = Path(path).read_text(encoding="utf-8")
+    entries = []
+    position = 0
 
-# Optional: preview table
-df.sort_values(["Year","Publication Type"], ascending=[False, True])
+    while True:
+        match = re.search(r"@\w+\s*\{", text[position:])
+        if match is None:
+            break
+        start = position + match.end()
+        depth = 1
+        cursor = start
+        while cursor < len(text) and depth:
+            char = text[cursor]
+            if char == "\\":
+                cursor += 2
+                continue
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+            cursor += 1
+        if depth:
+            raise ValueError("Unclosed BibTeX entry")
+
+        entry_end = cursor
+        body = text[start:entry_end - 1]
+        key, fields_text = body.split(",", 1)
+        fields = {}
+        cursor = 0
+        while cursor < len(fields_text):
+            while cursor < len(fields_text) and fields_text[cursor] in " \t\r\n,":
+                cursor += 1
+            field_match = re.match(r"([A-Za-z][A-Za-z0-9_-]*)\s*=\s*", fields_text[cursor:])
+            if field_match is None:
+                break
+            name = field_match.group(1).lower()
+            cursor += field_match.end()
+            if cursor >= len(fields_text):
+                raise ValueError(f"Missing value for BibTeX field '{name}'")
+            if fields_text[cursor] == "{":
+                value_start = cursor + 1
+                cursor += 1
+                value_depth = 1
+                while cursor < len(fields_text) and value_depth:
+                    char = fields_text[cursor]
+                    if char == "\\":
+                        cursor += 2
+                        continue
+                    if char == "{":
+                        value_depth += 1
+                    elif char == "}":
+                        value_depth -= 1
+                    cursor += 1
+                if value_depth:
+                    raise ValueError(f"Unclosed BibTeX value for field '{name}'")
+                value = fields_text[value_start:cursor - 1]
+            else:
+                value_start = cursor
+                while cursor < len(fields_text) and fields_text[cursor] != ",":
+                    cursor += 1
+                value = fields_text[value_start:cursor].strip().strip('"')
+            fields[name] = value.strip()
+        entries.append({"key": key.strip(), **fields})
+        position = entry_end
+
+    return entries
+
+
+publications = parse_bibliography("assets/publications.bib")
+pub_type_order = ["Journal", "Conference", "Magazine", "Presentation", "Poster", "Patent"]
+for publication in publications:
+    missing_fields = {"author", "title", "pubtype"} - publication.keys()
+    if missing_fields:
+        raise ValueError(f"{publication['key']} is missing BibTeX fields: {sorted(missing_fields)}")
+    if publication["pubtype"] not in pub_type_order:
+        raise ValueError(f"{publication['key']} has an unsupported pubtype")
+    if publication.get("year") and not re.fullmatch(r"\d{4}", publication["year"]):
+        raise ValueError(f"{publication['key']} has an invalid year")
+
+chart_publications = [
+    publication for publication in publications
+    if publication.get("year")
+]
+df = pd.DataFrame(
+    {
+        "Year": [int(publication["year"]) for publication in chart_publications],
+        "Publication Type": [publication["pubtype"] for publication in chart_publications],
+    }
+)
 
 from pandas.api.types import CategoricalDtype
 
 # Define the publication types to include in the figure.
-pub_type_order = ["Journal", "Conference", "Presentation", "Poster", "Patent"]
 pub_type_cat = CategoricalDtype(categories=pub_type_order, ordered=True)
 df["Publication Type"] = df["Publication Type"].astype(pub_type_cat)
 
@@ -73,7 +167,7 @@ grid_html = f"""
 display(HTML(grid_html))
 
 # Set custom colors for each publication type
-custom_colors = ["#220025", "#80008c", "#a900b9", "#b558bd", "#7A64B0"]
+custom_colors = ["#220025", "#6a346f", "#80008c", "#a900b9", "#b558bd", "#7A64B0"]
 
 # Make chart
 fig = px.bar(
@@ -105,156 +199,212 @@ fig.show()
 ```
 ---
 
-<!-- 
-Colors:
-#220025ff, #80008cff, #a900b9ff, #6a346fff, #b558bdff, #7A64B0
+```{python echo=false}
+from IPython.display import Markdown, display
+from html import escape
 
-Type Badges:
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#6220025ff;"> Journal </span>
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span>
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span>
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span>
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> 
-<span class="badge rounded-pill" style="background-color:transparent; border:1px solid #7A64B0ff; color:#7A64B0ff;"> Patent </span> 
+badge_colors = {
+    "Journal": "#220025ff",
+    "Conference": "#6a346fff",
+    "Magazine": "#80008cff",
+    "Presentation": "#a900b9ff",
+    "Poster": "#b558bdff",
+    "Patent": "#7A64B0ff",
+}
 
-Special Badges:
-Link: <a class="badge bg-primary" href="LINK">TEXT</a> 
-Non-Link: <span class="badge bg-primary">TEXT</span>
--->
+def publication_badge(pubtype):
+    color = badge_colors[pubtype]
+    return (
+        '<span class="badge rounded-pill" '
+        f'style="background-color:transparent; border:1px solid {color}; color:{color};"> '
+        f'{pubtype} </span>'
+    )
 
-## In review
-::: {.in-review}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.,** Champagne, L., Cox, B., Schubert Kabban, C., & Bihl, T. AutoDRAMA: A graph-based approach to relational similarity and analogical mapping. *Information Sciences, in review.*
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> ^\*^Cotti, L., Cominelli, M., Gringoli, F., Kaplan, L.M., Srivastava, M.B., Bihl, T., Blasch, E., **Combs, K.**, Brigham, D.O., & Cerutti F. From activity recognition to shift detection: Variational Wi-Fi sensing with evidential uncertainty. *Pervasive and Mobile Computing, in review.* [arXiv:2611.24596](https://arxiv.org/abs/2611.24596)
-<!-- 1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.,** Champagne, L., Cox, B., Schubert Kabban, C., & Bihl, T. Enabling AutoDRAMA to continuously learn: More knowledge may lead to information overload. *TBD* -->
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> ^\*^Cox, D., Banerjee, T., Romine, W., Talbert, M., & **Combs, K.** Conversation flow-based learning for scalable community intelligence extraction across transformer architectures. *PLOS One, in review.*
-<!-- 1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Pagani, A., Cominelli, M., Han, L., Dong, G., Benini, S., Gringoli, F., Savardi, M., Srivastava, M.B., Bihl, T., Blasch, E.P., Brigham, D.O., **Combs, K.**, Kaplan, L.M., & Cerutti, F. Controlled property editing in time-series foundation model representations. *Proceedings of AAAI 2027, in review.* -->
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> Hyatt, C., Mills, D., Woodruff, D., Hyder, S., & **Combs, K.** A preliminary look at benchmarking fine-tuned large language models on extracting synthetic defense identifiers. *Proceedings of the 2027 IISE Annual Conference & Expo, in review.* 
+def author_identity(name):
+    family, _, given = name.partition(",")
+    return (
+        re.sub(r"[^A-Za-z]", "", family).lower(),
+        re.sub(r"[^A-Za-z]", "", given).lower(),
+    )
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+def format_authors(publication):
+    authors = re.split(r"\s+and\s+", publication["author"])
+    students = {
+        author_identity(author)
+        for author in re.split(r"\s+and\s+", publication.get("studentauthors", ""))
+        if author
+    }
+    formatted = []
+    for index, author in enumerate(authors):
+        family, separator, given = author.partition(",")
+        display_name = f"{family.strip()}, {given.strip()}" if separator else author.strip()
+        identity = author_identity(author)
+        if identity[0] == "combs" and identity[1].startswith("k"):
+            display_name = f"**{display_name}**"
+        if identity in students:
+            display_name = f"^\\*^{display_name}"
+        if index == 0 and publication.get("invited") == "true":
+            display_name = f"^I^{display_name}"
+        formatted.append(display_name)
 
-## 2027
-::: {.2027}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> **Combs, K.** Evaluation of automated LLM report extraction for the Multi-Domain Analytics Development - Evolution (MAD-E) program. *2027 National Fire Control Symposium, Lake Buena Vista, FL, accepted.*
+    if len(formatted) < 2:
+        return "".join(formatted)
+    if len(formatted) == 2:
+        return f"{formatted[0]} & {formatted[1]}"
+    return f"{', '.join(formatted[:-1])}, & {formatted[-1]}"
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+def format_resource_links(publication):
+    links = []
+    doi = publication.get("doi")
+    if doi:
+        doi_url = publication.get("doi_url", f"https://doi.org/{doi}")
+        links.append(f"DOI: [{doi}]({doi_url}).")
 
-## 2026
-::: {.2026}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #7A64B0ff; color:#7A64B0ff;"> Patent </span> Bihl, T. & **Combs, K.** Method and system for the input recognition through analogical reasoning algorithm (IRTARA). U.S. Patent 12,762,437, filed December 13, 2022, and issued October 13, 2026. [[PDF](files/US-12762437-B1.pdf)]
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.,** Champagne, L., Cox, B., Schubert Kabban, C., Bihl, T., & Lemming, G. (2026). Analogy2KG: An automatic pipeline for deriving knowledge graphs from long-text analogies. *Knowledge-based Systems, 341,* 115772. DOI: [10.1016/j.knosys.2026.115772](https://doi.org/10.1016/j.knosys.2026.115772).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> ^\*^Goble, I., **Combs, K.**, & Lemming, G. (2026). A comparison of machine-generated narrative knowledge graphs against human interpretation. *Industrial & Systems Egineering Review.* [[PDF](https://westpointpressjournals.westpoint.edu/index.php/iser/article/view/265)]
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> ^\*^Liu, J., **Combs., K.**, & Boubin, J. Efficient unsupervised band selection for hyperspectral imagery with Mamba-based classifier -- An in-depth comparative analysis. *IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 19*, 27023-24037. DOI: [10.1109/JSTARS.2026.3721721](https://doi.org/10.1109/JSTARS.2026.3721721).
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Cox, D., Banerjee, T., Romine, W., Combs, K., & Schack, B. (2026). Discourse-derived moral foundations profiling of politically distinct online communities via conversation flow-based learning. *Proceedings of the 12th Special Session on Intelligent Data Mining (co-located with IEEE BigData), Phoenix, AZ, accepted.*
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Liu, J, **Combs, K.**, & Boubin, J. RT-RX: Real-time hyperspectral anomaly detection on small UAVs. (2026). *Proceedings of the 2nd DroneSys Workshop (co-located with ACM/IEEE SEC)*. [[PDF](https://www.researchgate.net/publication/413748660_RT-RX_An_Edge_Computing_Pipeline_for_Real-Time_UAV_Hyperspectral_Anomaly_Detection)]
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Perry, R., Di Caterina, G., **Combs, K.**, & ^\*^Conway, F. A novel method for determining SNR in neuromorphic recordings. *Proceedings of the 3rd Workshop on Neuromorphic Vision (NeVi) (co-located with ECCV).* [[PDF](https://openreview.net/attachment?id=PF2WYap3dC&name=pdf)]
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Belgaonkar, S., Rathinam, S., Swaroop, D., **Combs, K.**, Washington, A. & Bihl, T. (2026). Two-stage Pareto front approximation for the biobjective Steiner traveling salesman problem. *Proceedings of the 2026 Intelligent Robots and Systems (IROS) Conference, accepted.*
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Cotti, L., Lavazza, L. Cominelli, M., Han, L., Dong, G., Gringoli, F., Srivastava, M.B., Bihl, T., Blasch, E.P., Brigham, D.O., **Combs., K.**, Kaplan., L.M., & Cerutti, F. (2026). Towards causally interpretable Wi-Fi CSI-based human activity recognition with discrete latent compression and LTL rule extraction. *Proceedings of the 2026 29th International Conference on Information Fusion (FUSION 2026).* [ArXiv:2605.06361](https://arxiv.org/abs/2605.06361).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Pagani, A., Cominelli, M., Han, L., Dong, G., Benini, S., Gringoli, F., Savardi, M., Srivastava, M.B., Bihl, T., Blasch, E.P., Brigham, D.O., **Combs., K.**, Kaplan., L.M., & Cerutti, F. (2026). Preliminary insights in Chronos data understanding and reconstruction. *Proceedings of the 2026 29th International Conference on Information Fusion (FUSION 2026).* [ArXiv:2604.22979](https://arxiv.org/abs/2604.22979).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Champagne, L., Cox, B., Schubert Kabban, C., Lemming, G., & Bihl, T. (2026).Statistical quantification of analogical correspondence in knowledge graphs. *IISE Annual Conference & Expo 2026,* Arlington, TX.
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Champagne, L., Lemming, G., & Bihl, T.J. (2026). Evaluation of information extraction algorithms for preserving analogical semantics within knowledge graphs. *59th Hawaii International Conference on System Sciences,* Maui, USA, 1814-1823. [[PDF](https://hdl.handle.net/10125/111611)]. 
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Perry, R., Di Caterina, G., Bihl, T., & **Combs, K.** (2026). Addressing the lack of neuromorphic data in low SNR scenarios. *59th Hawaii International Conference on System Sciences,* Maui, USA,7297-7306. [[PDF](https://hdl.handle.net/10125/112272)].
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> Lemming, G., **Combs, K.**, Howlett, S., & Bihl, T.J. (2026). Human-in-the-loop hybrid and automated pre-processing for zero-shot aerial part-matching via analogical reasoning. *59th Hawaii International Conference on System Sciences,* Maui, USA, 6074-6083. Retrieved from [https://hdl.handle.net/10125/112122](https://hdl.handle.net/10125/112122) 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.,** Champagne, L., Cox, B., Schubert Kabban, C., & Bihl, T. (2026). AutoDRAMA: A graph-based approach to relational similarity and analogical mapping. *94th Military Operations Research Society (MORS) Symposium,* Colorado Springs, CO.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Goble, I. & **Combs, K.** (2026). Evaluating and validating auto-generated knowledge graph accuracy. *Dayton-Cincinnati Aerospace Sciences Symposium*, Dayton, OH. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> Turner, D., Sarkisian, C., & **Combs, K.** SAMPLE-R (SAMPLE (Synthetic and Measured Paired Labeled Experiment) by RAPTOR (Rapid Target Predictor)) Dataset: Rapid Synthetic SAR Chip Generation. *89th Automated Target Recognition Working Group (ATRWG) Meeting, Boston, MA.*
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Champagne, L., Lemming, G., & Bihl, T. (2026). Analogy2KG: An automatic pipeline for transformation long-text analogies into knowledge graphs. *9th Annual AFRL AI/ML Technical Exchange Meeting, Virtual*.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Champagne, L., Lemming, G., & Bihl, T. From text to tactical insight: Advancing UAV swarm autonomy with analogical AI. *AFRL Discover 2025 (postponed due to government shutdown), Wright-Patterson AFB, OH.*
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> ^\*^Liu, J. & **Combs., K.** Efficient hyperspectral data processing on the edge: Band selection with Mamba models. *AFRL Discover 2025 (postponed due to government shutdown), Wright-Patterson AFB, OH.*
+    url = publication.get("url")
+    if url:
+        label = publication.get("url_label", "Link")
+        if label == url:
+            links.append(f"[{label}]({url})")
+        elif label.lower().startswith("arxiv"):
+            links.append(f"[{label}]({url})")
+        else:
+            links.append(f"[[{label}]({url})]")
+    if publication.get("relatedurl"):
+        links.append(f"[Related resource]({publication['relatedurl']})")
+    return " ".join(links)
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+def format_citation(publication):
+    award = publication.get("award")
+    if award:
+        award_text = escape(award)
+        award_url = publication.get("awardurl")
+        if award_url:
+            award_badge = f'<a class="badge bg-primary" href="{escape(award_url, quote=True)}">{award_text}</a> '
+        else:
+            award_badge = f'<span class="badge bg-primary">{award_text}</span> '
+    else:
+        award_badge = ""
 
-## 2025
-::: {.2025}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.**, ^\*^Goble, I., Howlett, S.V., Adams, Y., & Bihl, T.J. (2025). Evaluating the trade-off between analogical reasoning ability and efficiency in large language models. *IEEE Transactions on Cognitive and Developmental Systems, 17*(6), 1401-1410. DOI: [10.1109/TCDS.2025.3559771](https://doi.org/10.1109/TCDS.2025.3559771). 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> ^\*^Christopherson, I., **Combs, K.**, & Soriano, K. (2025). Fine-tuning deep convolutional neural networks on Caltech-101: An application of transfer learning. *IEEE National Aerospace and Electronics Conference,* Dayton, USA, 1-6. DOI: [10.1109/NAECON65708.2025.11235477](https://doi.org/10.1109/NAECON65708.2025.11235477)
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span>  **Combs, K.** & Bihl, T. J. (2025). The visual analogs of linguistic concepts and their implications on generative AI. *Proceedings of the 58th Hawaii International Conference on System Sciences*, Big Island, USA, 718-727. Retrieved from [[PDF](https://hdl.handle.net/10125/108923)].
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> <a class="badge bg-primary" href="https://docs.google.com/spreadsheets/d/1qSG3u03cW5Zv9st4hVcI5YvafGnbUr0r1i8HTLxtUGA/edit?gid=0#gid=0">Nominated for HICSS58 Best Paper</a> **Combs, K.**, Bihl, T. J., Howlett, S., & Adams, Y. (2025). Zero-shot comparison of large language models (LLMs) reasoning abilities on long-text analogies. *Proceedings of the 58th Hawaii International Conference on System Sciences*, Big Island, USA, 1614-1623. [[PDF](https://hdl.handle.net/10125/109034)]. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Goble, I. & **Combs, K.** (2025). Evaluation and comparison of large language models’ analogical reasoning abilities. *Dayton-Cincinnati Aerospace Sciences Symposium*, Dayton, OH. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> ^\*^Liu, J. & **Combs, K.** (2025). Exploring the Explainability of Mamba Model for Hyperspectral Imagery. *Sensors Directorate Internship Program (SDIP) Final Review*, Dayton, OH.
+    citation = award_badge + format_authors(publication)
+    if publication.get("year"):
+        citation += f" ({publication['year']}). "
+    else:
+        citation += " "
+    title = publication["title"].rstrip()
+    if not title.endswith((".", "?", "!")):
+        title += "."
+    citation += title + " "
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+    if publication.get("journal"):
+        journal = publication["journal"]
+        if not publication.get("year"):
+            journal += ", in review"
+        venue = f"*{journal}"
+        if publication.get("volume"):
+            venue += f", {publication['volume']}*"
+        else:
+            venue += "*"
+        if publication.get("number"):
+            venue += f"({publication['number']})"
+        if publication.get("pages"):
+            venue += f", {publication['pages']}"
+        citation += venue + ". "
+    elif publication.get("booktitle"):
+        booktitle = publication["booktitle"].rstrip(" ,.")
+        venue = f"*{booktitle}*"
+        suffix = []
+        location = publication.get("location")
+        pages = publication.get("pages")
+        if location and location.casefold() not in booktitle.casefold():
+            suffix.append(location)
+        if pages and pages not in booktitle:
+            suffix.append(pages)
+        citation += venue
+        if suffix:
+            citation += ", " + ", ".join(suffix)
+        citation += ". "
+        if not publication.get("year"):
+            citation += "*In review.* "
+    elif publication.get("howpublished"):
+        citation += f"*{publication['howpublished']}*. "
+    elif publication.get("type") and publication.get("number"):
+        patent_type = publication["type"]
+        citation += f"{patent_type} {publication.get('number', '')}"
+        if publication.get("filingdate"):
+            filed_date = datetime.strptime(publication["filingdate"], "%Y-%m-%d").strftime("%B %d, %Y").replace(" 0", " ")
+            citation += f", filed {filed_date}"
+        if publication.get("date"):
+            issue_date = datetime.strptime(publication["date"], "%Y-%m-%d").strftime("%B %d, %Y").replace(" 0", " ")
+            citation += f", issued {issue_date}"
+        citation += ". "
 
-## 2024
-::: {.2024}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> <a class="badge bg-primary" href="https://sciencespot.co.uk/stirring-the-quiz-bowl.html">Science Spot Feature</a> **Combs, K.** & Bihl, T.J. (2024) Question optimisation: Building quiz bowl tournament question packet sets. *International Journal of Data Analysis Techniques and Strategies, 16*(4), 386-409. DOI: [10.1504/IJDATS.2024.10064492](https://doi.org/10.1504/IJDATS.2024.10064492).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.**, Bihl, T.J., & Ganapathy, S. (2024). Utilization of generative AI for the characterization and identification of visual unknowns. *Natural Language Processing Journal, 7*, 100064. DOI: [10.1016/j.nlp.2024.100064](https://doi.org/10.1016/j.nlp.2024.100064). 
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.**, Moyer, A., & Bihl, T.J. (2024). Uncertainty in visual generative AI. *Algorithms, 17*(4), 136. DOI: [10.3390/a17040136](https://doi.org/10.3390/a17040136).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Bihl, T., ^\*^Gadre, A., & ^\*^Christopherson, I. (2024). A human-factors approach for evaluating AI-generated images. *Proceedings of the ACM SIGMIS Computers and People Research Conference 2024*, Murfreesboro, TN. DOI: [10.1145/3632634.3655849](https://doi.org/10.1145/3632634.3655849).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Bihl, T. J., & Pennington, J. (2024). Interoperability for autonomy. *Proceedings of the 57th Hawaii International Conference on System Sciences*, Honolulu, USA, 903-912. [[PDF](https://hdl.handle.net/10125/106486)].
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.** & Bihl, T. J. (2024). A preliminary look at generative AI for the curation and evaluation of verbal-to-visual analogies. *Proceedings of the 57th Hawaii International Conference on System Sciences*, Honolulu, USA, 1180-1189. [[PDF](https://hdl.handle.net/10125/106520)].
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> Bihl, T., Farr, P., Di Caterina, G., Kirkland, P., ^\*^Sola, A.V., ^\*^Manna, D., Liu, J., & **Combs, K.** (2024). Exploring spiking neural networks (SNN) for low size, weight, and power (SWaP) benefits. Proceedings of the 57th Hawaii International Conference on System Sciences, Honolulu, USA, 7561-7570. [[PDF](https://hdl.handle.net/10125/107294)].
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2024). Making the most of this AI moment. *OR/MS Today, 11*. DOI: [10.1287/orms.2024.03.22n](https://pubsonline.informs.org/do/10.1287/orms.2024.03.22n/full/).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2024). Certifications for early career OR/MS professionals. *OR/MS Tomorrow, 11*(1), 7-10. DOI: [10.1287/ORTM.2024.01.01](https://doi.org/10.1287/ORTM.2024.01.01).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2024). Informing tomorrow's leaders: The advantages of INFORMS student membership and its impact on academic excellence. *OR/MS Today, 51*(1), 58-59. DOI: [10.1287/orms.2024.01.12](https://doi.org/10.1287/orms.2024.01.12).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Lemming, G., Howlett, S., & Bihl, T.J. (2024). Structure-mapping via analogical reasoning: A novel approach to handle out-of-library (OOL) targets. *87th Automated Target Recognition Working Group (ATRWG) Meeting*, Huntsville, AL.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Christopherson, I. & **Combs, K.** (2024). Optimizing algorithm pre-processing steps and analyzing convolutional neural network performance. *Wright Scholar Presentation Session*, Wright-Patterson AFB, OH. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Goble, I. & **Combs, K.** (2024). Evaluation and comparison of large language models’ analogical reasoning ability. *DAF LEGACY Program Presentation Session*, Wright-Patterson AFB, OH.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.** (2024). Analogical learning: An overview of applications. *INFORMS Cincinnati-Dayton Research Symposium*, Dayton, OH.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^\*^Christopherson, I., **Combs, K.**, & Camberos, J. (2024). Leveraging generative AI and human factors techniques for building image datasets. *Dayton-Cincinnati Aerospace Sciences Symposium*, Dayton, OH. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> Jenkins, T., Bihl, T.J., **Combs, K.**, Maholtra, R., Morrison, B., Robinson, B., Soriano, K., Kimbrell, J., & Souvlati, P. (2024). Onboard Tactical Autonomous Sensor Orchestration (OTASO). *AFRL Discover 2024*, Wright-Patterson AFB, OH.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> **Combs, K.**, Lemming, G., Howlett, S., & Bihl, T.J. (2024). Analogical reasoning for aerial sensing autonomy. *AFRL Discover 2024*, Wright-Patterson AFB, OH.
+    if publication.get("addendum"):
+        citation += f"{publication['addendum']}. "
+    citation += format_resource_links(publication)
+    return citation.strip()
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+sections = []
+review = [publication for publication in publications if not publication.get("year")]
+if review:
+    sections.extend(["## In review", "::: {.in-review}"])
+    sections.extend(
+        f"1. {publication_badge(publication['pubtype'])} {format_citation(publication)}"
+        for publication in review
+    )
+    sections.extend(["", "^\\*^Student Author; ^I^Invited Talk", ":::"])
 
-## 2023
-::: {.2023}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.**, Lu, H., & Bihl, T. (2023). Transfer learning and analogical inference: A critical comparison of algorithms, methods, and applications. *Algorithms, 16*(3), 146. DOI: [10.3390/a16030146](https://doi.org/10.3390/a16030146).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Ganapathy, S., & Bihl, T. (2023). Human factors evaluation of automated semantic characterization of out-of-library images for the design for eXplainable AI systems. *Proceedings of the IISE Annual Conference 2023*, New Orleans, USA.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.** & Bihl, T. J. (2023). Clustering and topological data analysis: Comparison and application. *Proceedings of the 56th Hawaii International Conference on System Sciences*, Maui, USA, 815-824. [[PDF](https://hdl.handle.net/10125/102731)]. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Bihl, T. J., & Ganapathy, S. (2023). Integration of computer vision and analogical reasoning for characterizing unknowns. *Proceedings of the 56th Hawaii International Conference on System Sciences*, Maui, USA, 960-969. [[PDF](https://hdl.handle.net/10125/102748)].
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2023). An introduction to computer vision with Keras. *OR/MS Tomorrow, 10*(2), 15-17. [[HTML](https://www.informs.org/Publications/OR-MS-Tomorrow/An-Introduction-to-Computer-Vision-with-Keras)].
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2023). The power of platforms to transform healthcare. *OR/MS Today, 50*(6). DOI: [10.1287/orms.2023.04.03n](https://pubsonline.informs.org/do/10.1287/orms.2023.04.03n/full).
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2023). OR/MS Tomorrow Alumni Story: Yue Wang, Ph.D. *OR/MS Tomorrow*, 1, 29. [[PDF](https://www.informs.org/Publications/OR-MS-Tomorrow/OR-MS-Tomorrow-Alumni-Story-Yue-Wang-PhD)].
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2023). Continuing the legacy of the Engineers Club of Dayton. *ISE Magazine, 55*(1), 44-47. [[PDF](https://www.iise.org/iemagazine/2023-01/html/combs/combs.html)].
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^‡^**Combs, K.** (2023). Adding your own value. *Tau Beta Pi Ohio Mu Chapter (Wright State University) Initiation Ceremony*, Dayton, OH. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.** & Jacoby-Morris, K. (2023). AFRL STEM outreach and workforce development. *AFRL Junior Force Council Leadership Symposium*, Washington D.C.
-1.  <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> ^\*^Gadre, A., ^\*^Christopherson, I., **Combs, K.**, & Camberos, J. (2023). Leveraging generative AI and human factors techniques for building image datasets. *Wright Scholars Presentation and Poster Session*, Wright-Patterson AFB, OH.
+years = sorted(
+    {publication["year"] for publication in publications if publication.get("year")},
+    key=int,
+    reverse=True,
+)
+for year in years:
+    yearly_publications = [publication for publication in publications if publication.get("year") == year]
+    sections.extend([f"## {year}", f"::: {{.{year}}}"])
+    sections.extend(
+        f"1. {publication_badge(publication['pubtype'])} {format_citation(publication)}"
+        for publication in yearly_publications
+    )
+    sections.extend(["", "^\\*^Student Author; ^I^Invited Talk", ":::"])
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+display(Markdown("\n".join(sections)))
+```
 
-## 2022
-::: {.2022}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> Zadeh, A., **Combs, K.**, Burkey, B., Dop, J., Duffy, K., & Nosoudi, N. (2022). Pet analytics: Predicting adoption speed of pets from their online profiles. *Journal of Expert Systems with Applications, 204*, 1-10. DOI: [10.1016/j.eswa.2022.117596](https://doi.org/10.1016/j.eswa.2022.117596).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> Ballester, N., Parikh, P. J., **Combs, K.**, & Peck, J. (2022). Inpatient discharge-by-noon: Are fewer better than all? *Journal of Maine Medical Center, 4*(1), 1-6. DOI: [10.46804/2641-2225.1105](https://doi.org/10.46804/2641-2225.1105).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #6a346fff; color:#6a346fff;"> Conference </span> **Combs, K.**, Bihl, T. J., Ganapathy, S., & Staples, D. (2022). Analogical reasoning: An algorithm comparison for natural language processing. *Proceedings of the 55th Hawaii International Conference on System Sciences*, Virtual, 1310-1319. DOI: [10.24251/HICSS.2022.161](https://doi.org/10.24251/HICSS.2022.161).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2022). Modeling for COVID-19 college reopening decisions: Cornell, a case study by Peter I. Frazier, Shane G. Henderson, and David B. Shmoys. *OR/MS Today, 49*(6). DOI: [10.1287/orms.2022.05.34n](https://doi.org/10.1287/orms.2022.05.34n).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2022). Global health security and healthcare supply chains: Perspectives and opportunities for operations research. *OR/MS Today, 49*(6). DOI: [10.1287/orms.2022.05.22n](https://doi.org/10.1287/orms.2022.05.22n). 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2022). Introducing IISE’s student leadership board. *ISE Magazine, 54*(6), 26.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> **Combs, K.** (2022). Introducing ISE: Fostering awareness one student at a time. *OR/MS Today, 49*(1), 50-51. DOI: [10.1287/orms.2022.01.09](https://doi.org/10.1287/orms.2022.01.09).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Bihl, T. J., & Ganapathy, S. (2022). Integration of computer vision and analogical reasoning for characterizing unknowns. *INFORMS Annual Meeting*, Indianapolis, IN.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> ^‡^**Combs, K.** (2022). Analogical reasoning. *Engineers Club of Dayton Barn Gang*, Dayton, OH.
+```{=html}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const headings = document.querySelectorAll("#quarto-document-content section.level2 > h2");
+  if (!sidebar || headings.length === 0) return;
+  sidebar.classList.remove("zindex-bottom");
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+  const toc = document.createElement("nav");
+  toc.id = "TOC";
+  toc.setAttribute("role", "doc-toc");
+  toc.className = "toc-active";
 
-## 2021
-::: {.2021}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> <span class="badge bg-primary"> Highlight of *ISE Magazine* 2021</span> **Combs, K.** & Zadeh, A. (2021). Case study – animal analytics: Predicting pet adoption speeds as a multidisciplinary team. *ISE Magazine, 53*(10), 48-50. [[PDF](https://www.iise.org/iemagazine/2021-10/html/case-study/case-study.html)]. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #80008cff; color:#80008cff;"> Magazine </span> Leung, J. & **Combs, K.** (2021). Practicing visualization in OR/MS: An art and a science. *OR/MS Today, 48*(5), 60-61. DOI: [10.1287/orms.2021.05.10](https://doi.org/10.1287/orms.2021.05.10).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> <a class="badge bg-primary" href="https://www.iise.org/Details.aspx?id=53273">2nd Place in IISE Global Undergraduate Technical Paper Competition </a> Ellison, K., **Combs, K.**, & Sebastian, S. (2021). Putting a smile on redesigning: A dental facility layout problem. *IISE Annual Conference & Expo*, Virtual. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Bihl, T., Ganapathy, S., & Staples, D. (2021). Analogical reasoning: A comparison of algorithms. *INFORMS Annual Meeting*, Anaheim, CA.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> <span class="badge bg-primary">1st Place in IISE Great Lakes Regional Undergraduate Technical Paper Competition</span> Ellison, K., **Combs, K.**, & Sebastian, S. (2021). Putting a smile on redesigning: A dental facility layout problem. IISE Great Lakes Regional Conference, Virtual. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.** & Sebastian, S. (2021). What you can be as an ISE. *Northwest Ohio Center’s Women in STEM Day*, Virtual.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Sebastian, S., & Cao, C. (2021). Developing the cost and value justification of a new endovascular technology through mathematical modeling and forecasting approaches. *IISE Global Capstone Showcase Webinar*, Virtual.
+  const title = document.createElement("h2");
+  title.id = "toc-title";
+  title.textContent = "Contents";
+  toc.appendChild(title);
 
-^\*^Student Author; ^‡^Invited Talk
-:::
+  const list = document.createElement("ul");
+  list.className = "collapse";
+  headings.forEach(function (heading) {
+    const sectionId = heading.parentElement.id;
+    if (!sectionId) return;
 
-## 2020
-::: {.2020}
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #220025ff; color:#220025ff;"> Journal </span> **Combs, K.**, Fendley, M., & Bihl, T. (2020). A preliminary look at heuristic analysis for assessing artificial intelligence eXplainability. *WSEAS Transactions on Computer Research, 8*(9), 61-72. DOI: [10.37394/232018.2020.8.9](https://doi.org/10.37394/232018.2020.8.9).
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K.**, Camp, A. & Ganapathy, S. (2020). Industrial & systems engineering: It’s fun and it changes the world. *Chaminade Julienne Catholic High School’s STEMM Idol Speaker Series*, Virtual.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> <a class="badge bg-primary" href="https://www.iise.org/Details.aspx?id=52440"> 2nd Place in IISE Global Undergraduate Technical Paper Competition </a> **Combs, K.** (2020). Cramming questions: Quiz bowl set optimization. *IISE Annual Conference & Expo 2020*, Virtual. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> <span class="badge bg-primary"> 1st Place in IISE Great Lakes Regional Undergraduate Technical Paper Competition </span> **Combs, K.** (2020). Cramming questions: Quiz bowl set optimization. *IISE Great Lakes Regional Conference*, Kalamazoo, MI. 
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #a900b9ff; color:#a900b9ff;"> Presentation </span> **Combs, K. L.** & Bihl, T. J. (2020). Cramming questions: Quiz bowl set optimization. *INFORMS Cincinnati-Dayton Research Symposium*, Dayton, OH.
-1. <span class="badge rounded-pill" style="background-color:transparent; border:1px solid #b558bdff; color:#b558bdff;"> Poster </span> <a class="badge bg-primary" href="https://www.informs.org/Publications/OR-MS-Tomorrow/OR-MS-Tomorrow-Mini-Poster-Competition-2020-Winners">2nd Place in Undergraduate Catgory</a> **Combs, K.** (2020). Cramming questions: Quiz bowl set optimization. *OR/MS Tomorrow Mini-poster Competition*, Virtual. 
-
-^\*^Student Author; ^‡^Invited Talk
-:::
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + sectionId;
+    link.className = "nav-link";
+    link.setAttribute("data-scroll-target", "#" + sectionId);
+    link.textContent = heading.textContent;
+    item.appendChild(link);
+    list.appendChild(item);
+  });
+  toc.appendChild(list);
+  sidebar.replaceChildren(toc);
+});
+</script>
+```
