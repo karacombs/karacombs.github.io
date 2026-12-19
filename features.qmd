@@ -307,6 +307,29 @@ The Air University’s Air Force Institute of Technology graduated 181 students 
   </div>
 ```
 
+### AFIT Ohio-Eta Chapter of Tau Beta Pi Welcomes Newest Members
+
+The Ohio-Eta Chapter of Tau Beta Pi has welcomed 25 new members, inducting 14 members in December 2025 and 11 more in March 2026
+
+```{=html}
+<div class="features-carousel" data-carousel="carousel18">
+    <button class="carousel-nav prev" onclick="moveCarousel(-1, 'carousel18')">‹</button>
+    <button class="carousel-nav next" onclick="moveCarousel(1, 'carousel18')">›</button>
+
+    <div class="carousel-wrapper" id="carousel18">
+      <a href="https://www.afit.edu/docs/AFIT%20Engineer_Mar2026_web.pdf" class="feature-card" target="_blank">
+        <div class="card-image has-img" style="background-color: white;">
+          <img src="assets\features\TBP OHH Winter 2026.jpg" alt="AFIT ENginee" style="object-fit: cover; object-position: center 5%;">
+        </div>
+        <div class="feature-card-content">
+          <div class="date">March 2026</div>
+          <div class="outlet">AFIT ENgineer</div>
+        </div>
+      </a>
+    </div>
+  </div>
+```
+
 ### TechFest Dayton 2026
 
 TechFest Dayton 2026 was amazing with over 2,500 attendees across the two days; below is a news clip about the event on local news.
@@ -429,7 +452,7 @@ The Ohio Eta chapter at the Air Force Institute of Technology (AFIT) added 11 ne
     <div class="carousel-wrapper" id="carousel3">
       <a href="https://www.afit.edu/docs/AFIT%20Engineer_Dec2024_web.pdf#page=5.11" class="feature-card" target="_blank">
         <div class="card-image has-img" style="background-color: white;">
-          <img src="/assets/features/TBP OHE 2024 Fall.jpeg" alt="AFIT ENgineer" style="object-fit: cover;">
+          <img src="/assets/features/TBP OHH 2024 Fall.jpeg" alt="AFIT ENgineer" style="object-fit: cover;">
         </div>
         <div class="feature-card-content">
           <div class="date">December 2024</div>
