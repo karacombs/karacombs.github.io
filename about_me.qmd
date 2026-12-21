@@ -5,11 +5,6 @@ page-layout: article
 
 Below is an overview of my educational background, experience, and professional service. 
 
-## Education
-- Ph.D. Operations Research, *Air Force Institute of Technology*, 2026
-- M.S. Industrial and Human Factors Engineering, *Wright State University*, 2021
-- B.S. Industrial and Systems Engineering, *Wright State University*, 2021
-
 ## Industry Experience
 - Computer Engineer, *Air Force Research Laboratory*, Jan. 2025 - present
 - Associate Computer Engineer, *Air Force Research Laboratory*, Feb. 2023 - Jan. 2025
@@ -22,12 +17,16 @@ Below is an overview of my educational background, experience, and professional 
     - ISE3450: Applied Machine Learning (Spring 2027)
 - Associate Graduate Faculty Member, *Wright State University*, 2026 - present
 
+## Education
+- Ph.D. Operations Research, *Air Force Institute of Technology*, 2026
+- M.S. Industrial and Human Factors Engineering, *Wright State University*, 2021
+- B.S. Industrial and Systems Engineering, *Wright State University*, 2021
+
 ## Professional Service & Membership
 
 |Position|Organization|
 |--------|------------|
 |President|Cincinnati-Dayton INFORMS Chapter|
-|Secretary-Treasurer|Tau Beta Pi Dayton Alumni Chapter|
 |Advisor|Tau Beta Pi Ohio Eta Chapter (Air Force Institute of Technology)|
 |Advisor|Tau Beta Pi Ohio Mu Chapter (Wright State University)|
 |Director of Communications|TechFest Dayton Foundation|
