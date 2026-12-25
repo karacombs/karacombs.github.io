@@ -3,11 +3,11 @@ title: "About Me"
 page-layout: article
 ---
 
-Below is an overview of my educational background, experience, and professional service. 
+Below is an overview of my eexperience, eduvation, and professional service.
 
 ## Industry Experience
-- Computer Engineer, *Air Force Research Laboratory*, Jan. 2025 - present
-- Associate Computer Engineer, *Air Force Research Laboratory*, Feb. 2023 - Jan. 2025
+- Computer Engineer, *U.S. Air Force Research Laboratory*, Jan. 2025 - present
+- Associate Computer Engineer, *U.S.Air Force Research Laboratory*, Feb. 2023 - Jan. 2025
 - Research Engineer, *Applied Research Solutions*, Apr. 2022 - Feb. 2023
 - Graduate Research Assistant, *Wright State University*, May 2021 - Dec. 2021
 - Research Engineer Intern, *Applied Research Solutions*, May 2020 - Mar. 2022
@@ -18,15 +18,15 @@ Below is an overview of my educational background, experience, and professional 
 - Associate Graduate Faculty Member, *Wright State University*, 2026 - present
 
 ## Education
-- Ph.D. Operations Research, *Air Force Institute of Technology*, 2026
+- Ph.D. Operations Research, *U.S. Air Force Institute of Technology*, 2026
 - M.S. Industrial and Human Factors Engineering, *Wright State University*, 2021
 - B.S. Industrial and Systems Engineering, *Wright State University*, 2021
 
-## Professional Service & Membership
+## Current Professional Service & Membership
 
 |Position|Organization|
 |--------|------------|
-|President|Cincinnati-Dayton INFORMS Chapter|
+|Membership Outreach & Engagement Officer|Cincinnati-Dayton INFORMS Chapter|
 |Advisor|Tau Beta Pi Ohio Eta Chapter (Air Force Institute of Technology)|
 |Advisor|Tau Beta Pi Ohio Mu Chapter (Wright State University)|
 |Director of Communications|TechFest Dayton Foundation|
@@ -35,6 +35,12 @@ Below is an overview of my educational background, experience, and professional 
 |Member|Milton-Union Miami Valley Career Technical Center STEM Advisory Board|
 |Member|Women in Defense Special Advisory Board|
 |Member|IISE Innovation Cup Committee|
+
+<div style="text-align: center; margin: 20px 0;">
+  <a href="service.qmd" class="btn btn-primary" target="_blank" style="border-radius: 24px; padding: 10px 24px;">
+    See more here
+  </a>
+</div>
 
 ## Peer Review Service
 
@@ -49,3 +55,11 @@ Below is an overview of my educational background, experience, and professional 
 - Hawaii International Conference on System Sciences (HICSS), *ad hoc*
 - IEEE National Aerospace and Electronics Conference (NAECON), *ad hoc*
 - Neuro-Inspired Computational Elements (NICE) Conference, *ad hoc*
+
+## Conference Service
+
+|Role|Conference|
+|--------|------------|
+|Knowledge Graphs & Text Analytics Session Chair|IISE Annual Conference & Expo 2026|
+|Symposium Chair|INFORMS Cincinnati-Dayton Symposium 2024|
+|High School Scholars Session Judge| AIAA Dayton-Cincinnati Aerospace Sciences Symposium 2024|

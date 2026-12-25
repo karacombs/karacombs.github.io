@@ -1,0 +1,106 @@
+---
+title: "Service"
+page-layout: article
+---
+
+Ongoing, ad hoc, and previous service/membership positions are listed below by organization. Organizations are listed in alphabetic order.
+
+## Institute for Industrial and Systems Engineers (IISE)
+
+IISE is the professional society of industrial and systems engineers and related discplines
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2026 - present| Member| IISE Innovation Cup Committee|
+|Ad hoc | Contributor | *ISE Magazine* |
+|2023 - 2024| Board Member| IISE Dayton-Cincinnati Professional Chapter|
+|2022| All Ohio Activities Lead | IISE Dayton-Cincinnati Professional Chapter|
+|2021 - 2022| Member| Student Leadership Board|
+
+## Institute For Operations Research and the Management Sciences (INFORMS)
+
+INFORMS is the professional society for operations research analystis and management sciences professionals
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2027 - present | Membership Outreach & Engagement Officer | INFORMS Cincinnati-Dayton Chapter |
+|2026 - present | Member | INFORMS Membership Committee |
+|Ad hoc | Contributor | *OR/MS Today* (magazine) |
+|Ad hoc | Judge | *OR/MS Tomorrow* (student magazine) Mini-poster Competition |
+|2025 - 2027 | President | INFORMS Cincinnati-Dayton Chapter |
+|2025 - 2026 | Editorial Board Member | *OR/MS Tomorrow* (student magazine) |
+|2024 - 2025 | Treasurer | INFORMS Cincinnati-Dayton Chapter |
+|2023 - 2025 | Lead/Co-Lead Editor | *OR/MS Tomorrow* (student magazine) |
+|2021 - 2023 | Social Media Coordinator | *OR/MS Tomorrow* (student magazine) |
+
+## Society of Women Engineers (SWE)
+
+SWE is a professional society to support women in engineering and technology
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|Ad hoc | Volunteer | SWE Scholarship Application Reviewers |
+|2024 - 2025 | Secretary | SWE South Ohio Section |
+|2022 & 2023 | Member | SWE South Ohio Section Nomination Committee |
+
+## Tau Beta Pi
+
+Tau Beta Pi is the oldest engineering honor society in the United States
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2026 - present | Advisor | Tau Beta Pi Ohio Eta Chapter (AFIT) |
+|2021 - present | Advisor | Tau Beta Pi Ohio Mu Chapter (WSU) |
+|2026 - 2027 | Secretary-Treasurer | Tau Beta Pi Dayton Alumni Chapter |
+|2024 - 2026 | President | Tau Beta Pi Dayton Alumni Chapter |
+|2024 - 2026 | Member (Chair in 2025) | Tau Beta Pi Ohio Eta Chapter (AFIT) Best Thesis Committee |
+|2024 - 2026 | Treasurer | Tau Beta Pi Ohio Eta Chapter (AFIT) |
+|2024 - 2025 | Advisor | Tau Beta Pi Student Advisory Board |
+|2024 | Secretary-Treasurer | Tau Beta Pi Ohio Eta Chapter (AFIT)|
+|2023 - 2024 | Secretary | Tau Beta Pi Ohio Eta Chapter (AFIT)|
+|2023 - 2024 | Member | Tau Beta Pi Student Advisory Board|
+|2022 - 2023 | Vice Chair | Tau Beta Pi Student Advisory Board|
+|2021 - 2022 | Outreach Committee Chair | Tau Beta Pi Student Advisory Board|
+|2018 | Inductee | Tau Beta Pi Ohio Mu Chapter (WSU) |
+
+## TechFest Dayton
+
+TechFest Dayton is an annual, free K-12 STEM outreach expo held in Dayton, OH
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2025 - present | Director of Communications | TechFest Dayton Foundation |
+|2022 - present | Exhibitors Coordiantor | TechFest Dayton Steering Committee |
+
+## Women in Defense (WID)
+
+WID is a professional society to support women in the defense and national security fields
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2026 - present | Member | WID Special Adsvisory Board|
+
+## Wright State University (WSU)
+
+WSU is a public research university in Dayton, OH and one of my collegiate alma maters
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2026 - present | Associate Graduate Faculty Member | WSU Department of Eletrical Engineering |
+|2023 - present | Member | WSU Department of Biomedical, Industrial and Human Factors Engineering External Advisory Board |
+
+## Miscellaneous Positions
+
+|Year(s)|Position|Organization|
+|--------|--------|------------|
+|2023 - present | Member | Milton-Union Miami Valley Career Technical Center STEM Advisory Committee |
+|2021 - present | Member | Order of the Engineer (Ethics Pledge) |
+|2024 - 2025| RYA Divison Liaison | AFRL Sensors Directorate Junior Force Council |
+
+## Acronyms
+
+- AFIT: U.S. Air Force Institute of Technology
+- AFRL: U.S. Air Force Research Laboratory
+- OR/MS: Operations Research and the Management Sciences
+- RYA: Multi-domain Sensing Autonomy Division of the AFRL Sensors Directorate
+- WSU: Wright State University

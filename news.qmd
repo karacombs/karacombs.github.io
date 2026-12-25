@@ -94,9 +94,9 @@ page-layout: full
 ::: {.accordion-collapse .collapse .show #collapse2027 data-bs-parent="#newsAccordion"}
 ::: {.accordion-body}
 
-**Coming soon**
+**January 2027**
 
-- News will be posted here when available
+- Starting position as an Adjunct Professor in the Department of Biomedical, Industrial and Human Factors Engineering at Wright State University (Dayton, OH) teaching Applied Machine Learning (ISE 3540) in Spring 2027
 
 :::
 :::
